@@ -1,8 +1,8 @@
 {
-  "name": "vue-patched",
-  "version": "2.7.16-patch.3",
+  "name": "vue2-patched",
+  "version": "2.7.16",
   "packageManager": "pnpm@8.9.2",
-  "description": "Patched Vue 2.7.16 to fix XSS (CVE-2024-6783) and ReDoS (CVE-2024-9506) security vulnerabilities.",
+  "description": "Vue 2.7.16 with security fixes for CVE-2024-6783 and CVE-2024-9506 (release build for git installs).",
   "main": "dist/vue.runtime.common.js",
   "module": "dist/vue.runtime.esm.js",
   "unpkg": "dist/vue.js",
@@ -75,7 +75,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bio/vue-patched.git"
+    "url": "git+https://github.com/aitx7270-cowell/vue2-patched.git"
   },
   "keywords": [
     "vue"
@@ -83,12 +83,14 @@
   "author": "Evan You",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/bio/vue-patched/issues"
+    "url": "https://github.com/aitx7270-cowell/vue2-patched/issues"
   },
-  "homepage": "https://github.com/bio/vue-patched#readme",
+  "homepage": "https://github.com/aitx7270-cowell/vue2-patched#readme",
   "dependencies": {
-    "@vue/compiler-sfc": "2.7.16",
-    "csstype": "^3.1.0"
+    "@babel/parser": "^7.23.5",
+    "csstype": "^3.1.0",
+    "postcss": "^8.4.14",
+    "source-map": "^0.6.1"
   },
   "devDependencies": {
     "@babel/parser": "^7.23.5",
@@ -132,5 +134,8 @@
     "typescript": "^4.8.4",
     "vitest": "^1.0.4",
     "yorkie": "^2.0.0"
+  },
+  "optionalDependencies": {
+    "prettier": "^1.18.2 || ^2.0.0"
   }
 }
