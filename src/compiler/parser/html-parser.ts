@@ -167,14 +167,21 @@ export function parseHTML(html, options: HTMLParserOptions) {
     } else {
       let endTagLength = 0
       const stackedTag = lastTag.toLowerCase()
+      // CVE-2024-9506: the original `([\s\S]*?)(</tag[^>]*>)` regex is
+      // quadratic and a nested-quantifier rewrite is exponential. Both match
+      // the first `</tag` that is followed by any `>`, so find it linearly.
       const reStackedTag =
         reCache[stackedTag] ||
-        (reCache[stackedTag] = new RegExp(
-          '((?:[^<]+|<(?!/' + stackedTag + '[^>]*>))*)(</' + stackedTag + '[^>]*>)',
-          'i'
-        ))
-      const rest = html.replace(reStackedTag, function (all, text, endTag) {
-        endTagLength = endTag.length
+        (reCache[stackedTag] = new RegExp('</' + stackedTag, 'i'))
+      const endTagStart = html.search(reStackedTag)
+      const endTagEnd =
+        endTagStart === -1
+          ? -1
+          : html.indexOf('>', endTagStart + stackedTag.length + 2)
+      let rest = html
+      if (endTagEnd !== -1) {
+        let text = html.slice(0, endTagStart)
+        endTagLength = endTagEnd + 1 - endTagStart
         if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
           text = text
             .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
@@ -186,8 +193,8 @@ export function parseHTML(html, options: HTMLParserOptions) {
         if (options.chars) {
           options.chars(text)
         }
-        return ''
-      })
+        rest = html.slice(endTagEnd + 1)
+      }
       index += html.length - rest.length
       html = rest
       parseEndTag(stackedTag, index - endTagLength, index)

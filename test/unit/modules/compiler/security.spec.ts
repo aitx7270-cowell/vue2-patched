@@ -37,4 +37,30 @@ describe('compiler security patches', () => {
     })
     expect(Date.now() - start).toBeLessThan(2000)
   })
+
+  it('should not hang on unclosed plaintext elements', () => {
+    for (const tag of ['script', 'style', 'textarea']) {
+      const html = `<${tag}>${'a'.repeat(100000)}${`</${tag}`.repeat(10000)}`
+      const start = Date.now()
+      parseHTML(html, { start() {}, end() {}, chars() {}, comment() {} })
+      expect(Date.now() - start).toBeLessThan(2000)
+    }
+  })
+
+  it('should keep plaintext end tag matching behavior', () => {
+    const chars: string[] = []
+    const ends: string[] = []
+    parseHTML('<textarea>a</b></TEXTAREA foo>c<script>d</script x</script>', {
+      start() {},
+      end(tag) {
+        ends.push(tag)
+      },
+      chars(text) {
+        chars.push(text)
+      },
+      comment() {}
+    })
+    expect(chars).toEqual(['a</b>', 'c', 'd'])
+    expect(ends).toEqual(['textarea', 'script'])
+  })
 })
